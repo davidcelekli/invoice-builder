@@ -1,0 +1,13 @@
+name: tmp
+on: { push: { branches: ["tmp/**"] } }
+permissions: { contents: read }
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    strategy: { fail-fast: false, matrix: { c: ["npm run build:migrations && npm run build:pdf && npx vitest run --coverage", "npx prettier --write apps packages docs >/dev/null; git diff; npm run lint", "npm run build:desktop:all && npm run build:webserver"] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: "${{ matrix.c }}"
